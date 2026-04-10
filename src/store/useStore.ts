@@ -1,0 +1,145 @@
+import { create } from 'zustand'
+
+export type ThemeName = 'default' | 'ocean' | 'cyberpunk' | 'nature' | 'sakura' | 'noir' | 'dark-noir'
+export type MembershipTier = 'free' | 'pro' | 'premium'
+
+export interface UserInfo {
+  id: string
+  name: string
+  email: string
+  image?: string | null
+  createdAt: string
+  membership?: {
+    tier: MembershipTier
+    startedAt: string
+    expiresAt?: string | null
+  }
+}
+
+export interface MembershipInfo {
+  tier: MembershipTier
+  startedAt: string
+  expiresAt?: string | null
+  limits: {
+    maxFolders: number
+    maxNotes: number
+    maxNoteLength: number
+    themes: boolean
+    export: boolean
+  }
+  usage: {
+    folders: number
+    notes: number
+    folderPercent: number
+    notePercent: number
+  }
+}
+
+interface AppState {
+  // User & Auth
+  user: UserInfo | null
+  setUser: (user: UserInfo | null) => void
+
+  // Auth modal
+  authModal: 'login' | 'register' | null
+  setAuthModal: (modal: 'login' | 'register' | null) => void
+
+  // Membership panel
+  membershipPanel: boolean
+  setMembershipPanel: (open: boolean) => void
+
+  // User profile panel
+  profilePanel: boolean
+  setProfilePanel: (open: boolean) => void
+
+  // Current selected folder (null = root)
+  currentFolderId: string | null
+  setCurrentFolderId: (id: string | null) => void
+
+  // Theme
+  theme: ThemeName
+  setTheme: (theme: ThemeName) => void
+
+  // Sidebar
+  sidebarOpen: boolean
+  sidebarWidth: number
+  setSidebarOpen: (open: boolean) => void
+  toggleSidebar: () => void
+  setSidebarWidth: (width: number) => void
+
+  // Context menu
+  contextMenu: {
+    visible: boolean
+    x: number
+    y: number
+    type: 'folder' | 'note' | 'root' | null
+    targetId: string | null
+  }
+  setContextMenu: (menu: AppState['contextMenu']) => void
+  hideContextMenu: () => void
+
+  // Modal
+  modal: {
+    visible: boolean
+    type: 'create-folder' | 'rename-folder' | 'create-note' | 'confirm-delete' | null
+    targetId: string | null
+    targetName: string | null
+  }
+  setModal: (modal: AppState['modal']) => void
+  hideModal: () => void
+}
+
+export const useStore = create<AppState>((set) => ({
+  // User & Auth
+  user: null,
+  setUser: (user) => {
+    if (typeof window !== 'undefined') {
+      if (user) {
+        localStorage.setItem('note-user', JSON.stringify(user))
+      } else {
+        localStorage.removeItem('note-user')
+      }
+    }
+    set({ user })
+  },
+
+  authModal: null,
+  setAuthModal: (modal) => set({ authModal: modal }),
+
+  membershipPanel: false,
+  setMembershipPanel: (open) => set({ membershipPanel: open }),
+
+  profilePanel: false,
+  setProfilePanel: (open) => set({ profilePanel: open }),
+
+  currentFolderId: null,
+  setCurrentFolderId: (id) => set({ currentFolderId: id }),
+
+  theme: 'default',
+  setTheme: (theme) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('note-theme', JSON.stringify(theme))
+    }
+    set({ theme })
+  },
+
+  sidebarOpen: false,
+  sidebarWidth: 240,
+  setSidebarOpen: (open) => set({ sidebarOpen: open }),
+  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  setSidebarWidth: (width) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('note-sidebar-width', JSON.stringify(width))
+    }
+    set({ sidebarWidth: width })
+  },
+
+  contextMenu: { visible: false, x: 0, y: 0, type: null, targetId: null },
+  setContextMenu: (menu) => set({ contextMenu: menu }),
+  hideContextMenu: () =>
+    set({ contextMenu: { visible: false, x: 0, y: 0, type: null, targetId: null } }),
+
+  modal: { visible: false, type: null, targetId: null, targetName: null },
+  setModal: (modal) => set({ modal }),
+  hideModal: () => set({ modal: { visible: false, type: null, targetId: null, targetName: null } }),
+}))

@@ -1,0 +1,19 @@
+{
+  "code": 200,
+  "data": {
+    "description": "",
+    "html": "<html><head><meta name=\"color-scheme\" content=\"light dark\"></head><body><pre style=\"word-wrap: break-word; white-space: pre-wrap;\">.ddn-youtube {\r\n    position: relative;\r\n    margin:4px;\r\n}\r\n\r\n.ddn-yt-thumb {\r\n    position: relative;\r\n    cursor: pointer;\r\n}\r\n\r\n    .ddn-yt-thumb img {\r\n        width: 100%;\r\n        display: block;\r\n        aspect-ratio: 16 / 9;\r\n        overflow: hidden;\r\n        object-fit: cover;\r\n        border: 1px solid var(--card-border);\r\n    }\r\n\r\n\r\n\r\n.ddn-drop-indicator.block {\r\n    height: 2px;\r\n    width: 100px;\r\n}\r\n\r\n\r\n/* ⫹ resize (�ͺ) */\r\n.ddn-youtube img.resize-active {\r\n    cursor: nwse-resize !important;\r\n}\r\n\r\n/* �͹ drag */\r\n.ddn-youtube.dragging {\r\n    cursor: grabbing !important;\r\n}</pre></body></html>",
+    "publishedTime": "Fri, 10 Apr 2026 02:57:25 GMT",
+    "title": "",
+    "url": "https://diidee.com/note/ddn.css",
+    "usage": {
+      "tokens": 205
+    }
+  },
+  "meta": {
+    "usage": {
+      "tokens": 205
+    }
+  },
+  "status": 20000
+}
