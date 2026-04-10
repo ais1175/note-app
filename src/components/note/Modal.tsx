@@ -8,7 +8,7 @@ export default function Modal() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const getInitialValue = () => {
-    if (modal.type === 'rename-folder') return modal.targetName || ''
+    if (modal.type === 'rename-folder' || modal.type === 'rename-group-folder') return modal.targetName || ''
     return ''
   }
 
@@ -20,6 +20,7 @@ export default function Modal() {
         type: modal.type,
         targetId: modal.targetId,
         value,
+        groupId: modal.groupId,
       },
     })
     window.dispatchEvent(event)
@@ -41,12 +42,16 @@ export default function Modal() {
     'rename-folder': '✏️ เปลี่ยนชื่อโฟลเดอร์',
     'create-note': '📝 สร้างโน้ตใหม่',
     'confirm-delete': '🗑️ ยืนยันการลบ',
+    'create-group-folder': '📁 สร้างโฟลเดอร์ใหม่ (กลุ่ม)',
+    'rename-group-folder': '✏️ เปลี่ยนชื่อโฟลเดอร์ (กลุ่ม)',
   }
 
   const placeholders: Record<string, string> = {
     'create-folder': 'ชื่อโฟลเดอร์...',
     'rename-folder': 'ชื่อโฟลเดอร์ใหม่...',
     'create-note': 'ชื่อโน้ต...',
+    'create-group-folder': 'ชื่อโฟลเดอร์...',
+    'rename-group-folder': 'ชื่อโฟลเดอร์ใหม่...',
   }
 
   if (!modal.visible) return null
@@ -60,7 +65,7 @@ export default function Modal() {
             <input
               ref={handleInputRef}
               className="modal-input"
-              key={modal.targetId + modal.type}
+              key={modal.targetId + modal.type + modal.groupId}
               defaultValue={getInitialValue()}
               onKeyDown={handleKeyDown}
               placeholder={placeholders[modal.type || ''] || ''}
@@ -68,7 +73,7 @@ export default function Modal() {
             <div className="modal-actions">
               <button type="button" className="btn" onClick={hideModal}>ยกเลิก</button>
               <button type="submit" className="btn btn-accent">
-                {modal.type === 'create-folder' || modal.type === 'rename-folder' ? 'บันทึก' : 'สร้าง'}
+                {modal.type === 'create-folder' || modal.type === 'rename-folder' || modal.type === 'create-group-folder' || modal.type === 'rename-group-folder' ? 'บันทึก' : 'สร้าง'}
               </button>
             </div>
           </form>

@@ -15,9 +15,11 @@ interface NoteCardProps {
   note: Note
   onUpdate: (id: string, data: Partial<Note>) => void
   onDelete: (id: string) => void
+  createdBy?: { id: string; name: string; image?: string | null } | null
+  showAuthor?: boolean
 }
 
-export default function NoteCard({ note, onUpdate, onDelete }: NoteCardProps) {
+export default function NoteCard({ note, onUpdate, onDelete, createdBy, showAuthor }: NoteCardProps) {
   const [editingTitle, setEditingTitle] = useState(false)
   const [editingContent, setEditingContent] = useState(false)
 
@@ -68,8 +70,15 @@ export default function NoteCard({ note, onUpdate, onDelete }: NoteCardProps) {
         rows={3}
       />
 
-      <div className="note-card-date">
-        {formatDate(note.createdAt)}
+      <div className="note-card-footer-row">
+        <span className="note-card-date">
+          {formatDate(note.createdAt)}
+        </span>
+        {showAuthor && createdBy && (
+          <span className="note-card-author">
+            โดย {createdBy.name}
+          </span>
+        )}
       </div>
     </div>
   )

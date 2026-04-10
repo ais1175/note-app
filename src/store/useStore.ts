@@ -16,6 +16,36 @@ export interface UserInfo {
   }
 }
 
+export interface GroupInfo {
+  id: string
+  name: string
+  description?: string | null
+  icon: string
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+  _count?: {
+    members: number
+    folders: number
+  }
+  memberRole?: string
+}
+
+export interface GroupMemberInfo {
+  id: string
+  userId: string
+  groupId: string
+  role: string
+  joinedAt: string
+  invitedBy?: string | null
+  user: {
+    id: string
+    name: string
+    email: string
+    image?: string | null
+  }
+}
+
 export interface MembershipInfo {
   tier: MembershipTier
   startedAt: string
@@ -56,6 +86,16 @@ interface AppState {
   currentFolderId: string | null
   setCurrentFolderId: (id: string | null) => void
 
+  // Group state
+  selectedGroupId: string | null
+  setSelectedGroupId: (id: string | null) => void
+
+  groupPanelOpen: boolean
+  setGroupPanelOpen: (open: boolean) => void
+
+  groupDetailId: string | null
+  setGroupDetailId: (id: string | null) => void
+
   // Theme
   theme: ThemeName
   setTheme: (theme: ThemeName) => void
@@ -72,8 +112,9 @@ interface AppState {
     visible: boolean
     x: number
     y: number
-    type: 'folder' | 'note' | 'root' | null
+    type: 'folder' | 'note' | 'root' | 'group-folder' | null
     targetId: string | null
+    groupId?: string | null
   }
   setContextMenu: (menu: AppState['contextMenu']) => void
   hideContextMenu: () => void
@@ -81,9 +122,10 @@ interface AppState {
   // Modal
   modal: {
     visible: boolean
-    type: 'create-folder' | 'rename-folder' | 'create-note' | 'confirm-delete' | null
+    type: 'create-folder' | 'rename-folder' | 'create-note' | 'confirm-delete' | 'create-group-folder' | 'rename-group-folder' | null
     targetId: string | null
     targetName: string | null
+    groupId?: string | null
   }
   setModal: (modal: AppState['modal']) => void
   hideModal: () => void
@@ -114,6 +156,16 @@ export const useStore = create<AppState>((set) => ({
 
   currentFolderId: null,
   setCurrentFolderId: (id) => set({ currentFolderId: id }),
+
+  // Group state
+  selectedGroupId: null,
+  setSelectedGroupId: (id) => set({ selectedGroupId: id }),
+
+  groupPanelOpen: false,
+  setGroupPanelOpen: (open) => set({ groupPanelOpen: open }),
+
+  groupDetailId: null,
+  setGroupDetailId: (id) => set({ groupDetailId: id }),
 
   theme: 'default',
   setTheme: (theme) => {

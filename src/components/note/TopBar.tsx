@@ -6,10 +6,11 @@ import UserProfile from './UserProfile'
 
 interface TopBarProps {
   folderPath: { id: string | null; name: string }[]
+  currentGroupName?: string
 }
 
-export default function TopBar({ folderPath }: TopBarProps) {
-  const { sidebarOpen, setSidebarOpen, setModal, currentFolderId, setMembershipPanel, user } = useStore()
+export default function TopBar({ folderPath, currentGroupName }: TopBarProps) {
+  const { sidebarOpen, setSidebarOpen, setModal, currentFolderId, setMembershipPanel, setGroupPanelOpen, user, selectedGroupId } = useStore()
 
   return (
     <div className="top-bar">
@@ -26,7 +27,41 @@ export default function TopBar({ folderPath }: TopBarProps) {
       </button>
 
       <div className="breadcrumb">
-        {folderPath.map((item, idx) => (
+        {selectedGroupId && currentGroupName && (
+          <>
+            <span
+              className="breadcrumb-item"
+              onClick={() => useStore.getState().setSelectedGroupId(null)}
+            >
+              🏠 หน้าหลัก
+            </span>
+            <span className="breadcrumb-sep">/</span>
+            <span
+              className="breadcrumb-item"
+              onClick={() => {
+                useStore.getState().setCurrentFolderId(null)
+              }}
+            >
+              {currentGroupName}
+            </span>
+            {folderPath.length > 1 && (
+              <>
+                {folderPath.slice(1).map((item, idx) => (
+                  <span key={item.id || `sub-${idx}`} style={{ display: 'contents' }}>
+                    <span className="breadcrumb-sep">/</span>
+                    <span
+                      className={`breadcrumb-item ${idx === folderPath.length - 2 ? 'current' : ''}`}
+                      onClick={() => useStore.getState().setCurrentFolderId(item.id)}
+                    >
+                      {item.name}
+                    </span>
+                  </span>
+                ))}
+              </>
+            )}
+          </>
+        )}
+        {!selectedGroupId && folderPath.map((item, idx) => (
           <span key={item.id || 'root'} style={{ display: 'contents' }}>
             {idx > 0 && <span className="breadcrumb-sep">/</span>}
             <span
@@ -43,12 +78,19 @@ export default function TopBar({ folderPath }: TopBarProps) {
         <button
           className="btn"
           onClick={() => {
-            setModal({
-              visible: true,
-              type: 'create-note',
-              targetId: currentFolderId,
-              targetName: null,
-            })
+            if (selectedGroupId) {
+              // Use custom event for group note creation
+              window.dispatchEvent(new CustomEvent('group-note-create', {
+                detail: { folderId: currentFolderId },
+              }))
+            } else {
+              setModal({
+                visible: true,
+                type: 'create-note',
+                targetId: currentFolderId,
+                targetName: null,
+              })
+            }
           }}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -57,6 +99,16 @@ export default function TopBar({ folderPath }: TopBarProps) {
           </svg>
           <span className="btn-label-mobile-hide">โน้ตใหม่</span>
         </button>
+
+        {user && (
+          <button
+            className="btn"
+            onClick={() => setGroupPanelOpen(true)}
+            title="กลุ่ม"
+          >
+            👥 <span className="btn-label-mobile-hide">กลุ่ม</span>
+          </button>
+        )}
 
         {user && (
           <button

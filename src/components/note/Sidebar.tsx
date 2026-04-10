@@ -12,12 +12,34 @@ interface Folder {
   children?: Folder[]
 }
 
-interface SidebarProps {
-  folders: Folder[]
-  onContextMenu: (e: React.MouseEvent, type: 'folder' | 'root', id: string | null) => void
+interface GroupFolder {
+  id: string
+  name: string
+  parentId: string | null
+  order: number
+  groupId: string
+  children?: GroupFolder[]
 }
 
-export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
+interface GroupInfo {
+  id: string
+  name: string
+  icon: string
+  _count?: {
+    members: number
+    folders: number
+  }
+  memberRole?: string
+}
+
+interface SidebarProps {
+  folders: Folder[]
+  groupFolders: GroupFolder[]
+  groups: GroupInfo[]
+  onContextMenu: (e: React.MouseEvent, type: 'folder' | 'root' | 'group-folder', id: string | null, groupId?: string | null) => void
+}
+
+export default function Sidebar({ folders, groupFolders, groups, onContextMenu }: SidebarProps) {
   const {
     currentFolderId,
     setCurrentFolderId,
@@ -25,9 +47,14 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
     sidebarWidth,
     setSidebarOpen,
     setSidebarWidth,
+    selectedGroupId,
+    setSelectedGroupId,
+    user,
+    setGroupPanelOpen,
   } = useStore()
 
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set())
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
   const resizingRef = useRef(false)
   const startXRef = useRef(0)
   const startWidthRef = useRef(0)
@@ -35,8 +62,8 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
   // Auto-expand parents when navigating
   useEffect(() => {
     if (!currentFolderId) return
-    const expandParent = (folders: Folder[], targetId: string): boolean => {
-      for (const f of folders) {
+    const expandParent = (items: (Folder | GroupFolder)[], targetId: string): boolean => {
+      for (const f of items) {
         if (f.id === targetId) return true
         if (f.children && expandParent(f.children, targetId)) {
           setExpandedFolders(prev => new Set(prev).add(f.id))
@@ -45,8 +72,12 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
       }
       return false
     }
-    expandParent(folders, currentFolderId)
-  }, [currentFolderId, folders])
+    if (selectedGroupId) {
+      expandParent(groupFolders, currentFolderId)
+    } else {
+      expandParent(folders, currentFolderId)
+    }
+  }, [currentFolderId, folders, groupFolders, selectedGroupId])
 
   const toggleExpand = useCallback((folderId: string) => {
     setExpandedFolders(prev => {
@@ -55,6 +86,18 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
         next.delete(folderId)
       } else {
         next.add(folderId)
+      }
+      return next
+    })
+  }, [])
+
+  const toggleGroupExpand = useCallback((groupId: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev)
+      if (next.has(groupId)) {
+        next.delete(groupId)
+      } else {
+        next.add(groupId)
       }
       return next
     })
@@ -74,9 +117,6 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
       document.removeEventListener('mouseup', handleResizeEnd)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
-    }
-    const handleResizeStart = () => {
-      // No-op, actual start is in mousedown handler
     }
     return () => {
       document.removeEventListener('mousemove', handleResize)
@@ -102,11 +142,11 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
 
   const rootFolders = folders.filter(f => !f.parentId)
 
-  const renderTree = (items: Folder[], depth: number = 0) => {
+  const renderTree = (items: (Folder | GroupFolder)[], depth: number = 0, groupId?: string) => {
     return items.map(folder => {
       const hasChildren = folder.children && folder.children.length > 0
       const isExpanded = expandedFolders.has(folder.id)
-      const isActive = currentFolderId === folder.id
+      const isActive = currentFolderId === folder.id && selectedGroupId === (groupId || null)
       const paddingLeft = 12 + depth * 16
 
       return (
@@ -116,14 +156,16 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
             style={{ paddingLeft }}
             data-id={folder.id}
             data-root="false"
+            data-group-id={groupId || ''}
             onClick={(e) => {
               e.stopPropagation()
               setCurrentFolderId(folder.id)
+              setSelectedGroupId(groupId || null)
               setSidebarOpen(false)
             }}
             onContextMenu={(e) => {
               e.preventDefault()
-              onContextMenu(e, 'folder', folder.id)
+              onContextMenu(e, groupId ? 'group-folder' : 'folder', folder.id, groupId || null)
             }}
           >
             <span
@@ -140,13 +182,29 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
           </div>
           {hasChildren && isExpanded && (
             <div className="tree-children">
-              {renderTree(folder.children!, depth + 1)}
+              {renderTree(folder.children!, depth + 1, groupId)}
             </div>
           )}
         </div>
       )
     })
   }
+
+  const buildGroupFolderTree = (folders: GroupFolder[]): GroupFolder[] => {
+    const map = new Map<string, GroupFolder>()
+    folders.forEach(f => map.set(f.id, { ...f, children: [] }))
+    const root: GroupFolder[] = []
+    map.forEach(f => {
+      if (f.parentId && map.has(f.parentId)) {
+        map.get(f.parentId)!.children!.push(f)
+      } else {
+        root.push(f)
+      }
+    })
+    return root
+  }
+
+  const groupRootFolders = buildGroupFolderTree(groupFolders)
 
   return (
     <>
@@ -161,25 +219,97 @@ export default function Sidebar({ folders, onContextMenu }: SidebarProps) {
         <div className="sidebar-header">
           💻 รายการโปรเจกต์
         </div>
-        <div className="sidebar-tree">
-          <div
-            className={`tree-item ${currentFolderId === null ? 'active' : ''}`}
-            data-root="true"
-            onClick={(e) => {
-              e.stopPropagation()
-              setCurrentFolderId(null)
-              setSidebarOpen(false)
-            }}
-            onContextMenu={(e) => {
-              e.preventDefault()
-              onContextMenu(e, 'root', null)
-            }}
-          >
-            <span className="tree-toggle" style={{ visibility: 'hidden' }}>○</span>
-            <span className="tree-label">🏠 หน้าหลัก</span>
+
+        {/* Personal folders section */}
+        <div className="sidebar-section">
+          <div className="sidebar-section-title">
+            📁 ส่วนตัว
           </div>
-          {renderTree(rootFolders)}
+          <div className="sidebar-tree">
+            <div
+              className={`tree-item ${currentFolderId === null && !selectedGroupId ? 'active' : ''}`}
+              data-root="true"
+              onClick={(e) => {
+                e.stopPropagation()
+                setCurrentFolderId(null)
+                setSelectedGroupId(null)
+                setSidebarOpen(false)
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                onContextMenu(e, 'root', null)
+              }}
+            >
+              <span className="tree-toggle" style={{ visibility: 'hidden' }}>○</span>
+              <span className="tree-label">🏠 หน้าหลัก</span>
+            </div>
+            {renderTree(rootFolders)}
+          </div>
         </div>
+
+        {/* Groups section */}
+        {user && (
+          <div className="sidebar-section">
+            <div className="sidebar-section-title">
+              <span>👥 กลุ่ม</span>
+              <button
+                className="sidebar-section-add"
+                onClick={() => setGroupPanelOpen(true)}
+                title="เปิดแผงกลุ่ม"
+              >
+                +
+              </button>
+            </div>
+            <div className="sidebar-tree">
+              {groups.length === 0 ? (
+                <div className="sidebar-empty-hint" onClick={() => setGroupPanelOpen(true)}>
+                  ยังไม่มีกลุ่ม — คลิกเพื่อสร้าง
+                </div>
+              ) : (
+                groups.map(group => {
+                  const groupFoldersForThisGroup = groupRootFolders.filter(f => f.groupId === group.id)
+                  const isExpanded = expandedGroups.has(group.id)
+                  const isActiveGroup = selectedGroupId === group.id && !currentFolderId
+
+                  return (
+                    <div key={group.id}>
+                      <div
+                        className={`tree-item group-tree-item ${isActiveGroup ? 'active' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSelectedGroupId(group.id)
+                          setCurrentFolderId(null)
+                          setSidebarOpen(false)
+                        }}
+                      >
+                        <span
+                          className="tree-toggle"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toggleGroupExpand(group.id)
+                          }}
+                          style={{ visibility: 'visible' }}
+                        >
+                          {isExpanded ? '◉' : '○'}
+                        </span>
+                        <span className="tree-label">
+                          {group.icon} {group.name}
+                          <span className="group-member-count">{group._count?.members || 1}</span>
+                        </span>
+                      </div>
+                      {isExpanded && groupFoldersForThisGroup.length > 0 && (
+                        <div className="tree-children">
+                          {renderTree(groupFoldersForThisGroup, 0, group.id)}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="sidebar-footer">
           <UsageMeter />
         </div>

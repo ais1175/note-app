@@ -97,3 +97,32 @@ Stage Summary:
 - Usage meters in sidebar and membership panel
 - Toast notifications for limit errors with auto-redirect to upgrade
 - Test accounts: test@test.com / password123 (free), pro@test.com / password123 (pro)
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: เพิ่มระบบสร้างกลุ่มและเชิญสมาชิกเข้ากลุ่มได้ (Add group creation and member invitation system)
+
+Work Log:
+- Read and analyzed the existing note-taking app codebase
+- Updated Prisma schema with Group, GroupMember, GroupFolder, GroupNote models with proper relations
+- Pushed schema to database successfully
+- Updated Zustand store with group-related state (selectedGroupId, groupPanelOpen, groupDetailId)
+- Created 8 API route groups for groups (CRUD, invite, join, leave, manage members, group folders, group notes)
+- Created GroupPanel.tsx component with group list, create group form, icon picker
+- Created GroupDetailPanel.tsx component with member management, invite form, settings, danger zone
+- Updated Sidebar.tsx with two sections (Personal folders + Groups), group tree navigation
+- Updated TopBar.tsx with group button and group-aware breadcrumbs
+- Updated ContextMenu.tsx to handle group-folder context menus
+- Updated Modal.tsx to handle group folder modal types
+- Updated NoteCard.tsx to show author info in group context
+- Updated page.tsx with full group integration (queries, mutations, event handling)
+- Added comprehensive CSS styles for all group components (responsive design)
+- Fixed ESLint variable hoisting error
+
+Stage Summary:
+- Full group system implemented with CRUD operations, member roles (owner/admin/member), email-based invitation
+- Group-specific folders and notes separate from personal ones
+- Permission system: owners manage everything, admins invite and manage folders, members create notes
+- UI integrated seamlessly into existing sidebar, topbar, and main content area
+- Lint passes cleanly, dev server compiles successfully
