@@ -2070,3 +2070,471 @@ html, body {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* ===== GOOGLE DRIVE PANEL ===== */
+.gdrive-panel {
+  background: var(--note-card-bg);
+  border: 1px solid var(--note-card-border);
+  border-radius: var(--note-border-radius);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  width: 560px;
+  max-width: 94vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.25s ease;
+  overflow: hidden;
+}
+
+.gdrive-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--note-divider);
+}
+
+.gdrive-header-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gdrive-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--note-btn-radius);
+  background: rgba(66,133,244,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gdrive-header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--note-text);
+}
+
+.gdrive-header-subtitle {
+  font-size: 12px;
+  color: var(--note-text-secondary);
+  margin-top: 2px;
+}
+
+.gdrive-close-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--note-hover-bg);
+  color: var(--note-text-secondary);
+  border-radius: var(--note-btn-radius);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.gdrive-close-btn:hover {
+  background: var(--note-sidebar-hover);
+  color: var(--note-text);
+}
+
+/* Google Drive Message */
+.gdrive-message {
+  margin: 0 24px;
+  padding: 10px 14px;
+  border-radius: var(--note-btn-radius);
+  font-size: 13px;
+  animation: slideUp 0.2s ease;
+}
+
+.gdrive-message-success {
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: #16a34a;
+}
+
+.gdrive-message-error {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #dc2626;
+}
+
+/* Connect Section */
+.gdrive-connect-section {
+  padding: 32px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.gdrive-connect-icon {
+  margin-bottom: 4px;
+}
+
+.gdrive-connect-info h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--note-text);
+  margin-bottom: 8px;
+}
+
+.gdrive-connect-desc {
+  font-size: 13px;
+  color: var(--note-text-secondary);
+  line-height: 1.6;
+  max-width: 360px;
+}
+
+.gdrive-features {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gdrive-feature-item {
+  font-size: 12px;
+  color: var(--note-text-secondary);
+  background: var(--note-hover-bg);
+  padding: 6px 12px;
+  border-radius: var(--note-btn-radius);
+  border: 1px solid var(--note-card-border);
+}
+
+.gdrive-connect-btn {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* Toolbar */
+.gdrive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--note-divider);
+}
+
+.gdrive-connected-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #22c55e;
+}
+
+.gdrive-connected-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.gdrive-disconnect-btn {
+  font-size: 12px;
+  padding: 6px 12px;
+  color: var(--note-text-secondary);
+}
+
+.gdrive-disconnect-btn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Breadcrumb */
+.gdrive-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 24px;
+  font-size: 13px;
+  color: var(--note-text-secondary);
+  border-bottom: 1px solid var(--note-divider);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.gdrive-breadcrumb-sep {
+  color: var(--note-text-secondary);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.gdrive-breadcrumb-item {
+  background: none;
+  border: none;
+  font-family: 'Bai Jamjuree', sans-serif;
+  font-size: 13px;
+  color: var(--note-text-secondary);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gdrive-breadcrumb-item:hover:not(:disabled) {
+  background: var(--note-hover-bg);
+  color: var(--note-text);
+}
+
+.gdrive-breadcrumb-item.current {
+  color: var(--note-text);
+  font-weight: 600;
+}
+
+.gdrive-breadcrumb-item:disabled {
+  cursor: default;
+}
+
+/* Files area */
+.gdrive-files-area {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 200px;
+}
+
+.gdrive-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: var(--note-text-secondary);
+  font-size: 14px;
+}
+
+.gdrive-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--note-text-secondary);
+}
+
+.gdrive-empty-icon {
+  font-size: 48px;
+  opacity: 0.4;
+  margin-bottom: 8px;
+}
+
+.gdrive-empty-text {
+  font-size: 14px;
+}
+
+.gdrive-file-list {
+  padding: 8px;
+}
+
+.gdrive-file-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: var(--note-btn-radius);
+  transition: all 0.15s ease;
+}
+
+.gdrive-file-item:hover {
+  background: var(--note-hover-bg);
+}
+
+.gdrive-file-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+  width: 40px;
+  text-align: center;
+}
+
+.gdrive-file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gdrive-file-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--note-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gdrive-file-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--note-text-secondary);
+  margin-top: 2px;
+}
+
+.gdrive-import-btn {
+  font-size: 12px;
+  padding: 5px 12px;
+  flex-shrink: 0;
+  background: rgba(34,197,94,0.1);
+  color: #16a34a;
+  border-color: rgba(34,197,94,0.3);
+}
+
+.gdrive-import-btn:hover:not(:disabled) {
+  background: rgba(34,197,94,0.2);
+  border-color: rgba(34,197,94,0.5);
+}
+
+.gdrive-import-btn.importing {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.gdrive-folder-arrow {
+  font-size: 18px;
+  color: var(--note-text-secondary);
+  flex-shrink: 0;
+}
+
+/* Footer */
+.gdrive-footer {
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--note-divider);
+  text-align: center;
+}
+
+.gdrive-footer p {
+  font-size: 12px;
+  color: var(--note-text-secondary);
+  line-height: 1.5;
+}
+
+/* Spinners */
+.gdrive-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.gdrive-spinner-lg {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid transparent;
+  border-top-color: var(--note-text-secondary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.gdrive-spinner-sm {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive Google Drive Panel */
+@media (max-width: 640px) {
+  .gdrive-panel {
+    width: 94vw;
+    max-height: 90vh;
+  }
+
+  .gdrive-connect-section {
+    padding: 24px 16px;
+  }
+
+  .gdrive-features {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gdrive-header {
+    padding: 16px;
+  }
+
+  .gdrive-toolbar {
+    padding: 10px 16px;
+  }
+
+  .gdrive-breadcrumb {
+    padding: 8px 16px;
+  }
+
+  .gdrive-footer {
+    padding: 10px 16px 12px;
+  }
+
+  .gdrive-file-item {
+    padding: 8px 12px;
+  }
+
+  .gdrive-file-icon {
+    font-size: 24px;
+    width: 32px;
+  }
+}
+
+/* Google Drive sidebar indicator */
+.gdrive-sidebar-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--note-text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border: none;
+  background: none;
+  width: 100%;
+  font-family: 'Bai Jamjuree', sans-serif;
+  text-align: left;
+}
+
+.gdrive-sidebar-indicator:hover {
+  background: var(--note-sidebar-hover);
+}
+
+.gdrive-sidebar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.gdrive-sidebar-dot.disconnected {
+  background: var(--note-text-secondary);
+  opacity: 0.4;
+}

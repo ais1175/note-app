@@ -126,3 +126,42 @@ Stage Summary:
 - Permission system: owners manage everything, admins invite and manage folders, members create notes
 - UI integrated seamlessly into existing sidebar, topbar, and main content area
 - Lint passes cleanly, dev server compiles successfully
+
+---
+Task ID: 3 (Agent: sub-agent)
+Task: Create Google Drive API routes (mock/simulated)
+
+Work Log:
+- Analyzed existing project structure, route patterns, Prisma schema, and db client
+- Created `/api/google-drive/connect/route.ts` — POST endpoint to simulate OAuth connection, returns success with mock connection metadata
+- Created `/api/google-drive/disconnect/route.ts` — POST endpoint to simulate OAuth revocation, returns success with disconnection timestamp
+- Created `/api/google-drive/files/route.ts` — GET endpoint returning mock Google Drive file structure with 5 Thai-named folders and 13 files across them, plus a root-level file. Includes full mock file content map exported for use by import route
+- Created `/api/google-drive/import/route.ts` — POST endpoint that creates a Note in the database from mock file content, enforces tier-based note limits, derives title from file content
+
+Stage Summary:
+- 4 mock Google Drive API routes created following existing Next.js route handler patterns
+- Mock file system includes 5 folders (เอกสารทำงาน, รูปภาพ, โน้ตส่วนตัว, โปรเจกต์, บันทึกการประชุม) and 13+ files with realistic Thai content
+- Import route integrates with existing Prisma database, respects membership tier limits, and creates real Note records
+- All routes use consistent error handling, validation, and Thai-language messages
+
+---
+Task ID: 2
+Agent: sub-agent (general-purpose)
+Task: Update Zustand store for Google Drive state management
+
+Work Log:
+- Read and analyzed existing `/src/store/useStore.ts` (197 lines, Zustand store with user/auth, membership, groups, theme, sidebar, context menu, modal state)
+- Added `DriveFileInfo` interface export (lines 68-77) with fields: id, name, mimeType, size, modifiedTime, thumbnailLink?, isFolder, parents?
+- Added 6 Google Drive fields to `AppState` interface (lines 133-139): googleDrivePanel, setGoogleDrivePanel, googleDriveConnected, setGoogleDriveConnected, googleDriveFiles, setGoogleDriveFiles
+- Added implementations in `create()` (lines 213-228):
+  - `googleDrivePanel` defaults to `false`
+  - `googleDriveConnected` initializes from localStorage (`note-gdrive-connected`) with SSR guard (`typeof window !== 'undefined'`)
+  - `setGoogleDriveConnected` persists boolean to localStorage under `note-gdrive-connected` key
+  - `googleDriveFiles` defaults to `null`
+- File saved successfully, all TypeScript types align correctly
+
+Stage Summary:
+- Zustand store updated with 3 new state fields and 3 new actions for Google Drive integration
+- `googleDriveConnected` persisted to localStorage with SSR-safe initialization
+- `DriveFileInfo` type exported for use in Google Drive components
+- No breaking changes to existing store structure

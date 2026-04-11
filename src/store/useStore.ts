@@ -65,6 +65,17 @@ export interface MembershipInfo {
   }
 }
 
+export interface DriveFileInfo {
+  id: string
+  name: string
+  mimeType: string
+  size: string
+  modifiedTime: string
+  thumbnailLink?: string
+  isFolder: boolean
+  parents?: string[]
+}
+
 interface AppState {
   // User & Auth
   user: UserInfo | null
@@ -118,6 +129,14 @@ interface AppState {
   }
   setContextMenu: (menu: AppState['contextMenu']) => void
   hideContextMenu: () => void
+
+  // Google Drive
+  googleDrivePanel: boolean
+  setGoogleDrivePanel: (open: boolean) => void
+  googleDriveConnected: boolean
+  setGoogleDriveConnected: (connected: boolean) => void
+  googleDriveFiles: DriveFileInfo[] | null
+  setGoogleDriveFiles: (files: DriveFileInfo[] | null) => void
 
   // Modal
   modal: {
@@ -190,6 +209,23 @@ export const useStore = create<AppState>((set) => ({
   setContextMenu: (menu) => set({ contextMenu: menu }),
   hideContextMenu: () =>
     set({ contextMenu: { visible: false, x: 0, y: 0, type: null, targetId: null } }),
+
+  // Google Drive
+  googleDrivePanel: false,
+  setGoogleDrivePanel: (open) => set({ googleDrivePanel: open }),
+
+  googleDriveConnected: typeof window !== 'undefined'
+    ? localStorage.getItem('note-gdrive-connected') === 'true'
+    : false,
+  setGoogleDriveConnected: (connected) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('note-gdrive-connected', String(connected))
+    }
+    set({ googleDriveConnected: connected })
+  },
+
+  googleDriveFiles: null,
+  setGoogleDriveFiles: (files) => set({ googleDriveFiles: files }),
 
   modal: { visible: false, type: null, targetId: null, targetName: null },
   setModal: (modal) => set({ modal }),

@@ -13,6 +13,7 @@ import AuthModal from '@/components/note/AuthModal'
 import MembershipPanel from '@/components/note/MembershipPanel'
 import GroupPanel from '@/components/note/GroupPanel'
 import GroupDetailPanel from '@/components/note/GroupDetailPanel'
+import GoogleDrivePanel from '@/components/note/GoogleDrivePanel'
 
 // Types
 interface Folder {
@@ -324,6 +325,15 @@ function AppContent() {
     }
     window.addEventListener('groups-refresh', handler)
     return () => window.removeEventListener('groups-refresh', handler)
+  }, [queryClientInstance])
+
+  // Listen for Google Drive import success
+  useEffect(() => {
+    const handler = () => {
+      queryClientInstance.invalidateQueries({ queryKey: ['notes'] })
+    }
+    window.addEventListener('gdrive-import-success', handler)
+    return () => window.removeEventListener('gdrive-import-success', handler)
   }, [queryClientInstance])
 
   // Determine if we're in group view

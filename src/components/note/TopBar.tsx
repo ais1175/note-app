@@ -120,6 +120,17 @@ export default function TopBar({ folderPath, currentGroupName }: TopBarProps) {
           </button>
         )}
 
+        <button
+          className="btn"
+          onClick={() => useStore.getState().setGoogleDrivePanel(true)}
+          title="Google Drive"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M7.71 3.5L1.15 15l3.43 6h14.84l3.43-6L16.29 3.5H7.71z" fill="#4285F4"/>
+          </svg>
+          <span className="btn-label-mobile-hide">Drive</span>
+        </button>
+
         <ThemeSelector />
         <UserProfile />
       </div>
